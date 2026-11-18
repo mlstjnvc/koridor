@@ -41,7 +41,7 @@ FROM dev AS assets
 
 # Public values baked into the JS bundle. The Reverb host/port are NOT baked:
 # in production the browser connects to the page's own origin (Caddy proxies /app).
-ARG VITE_APP_NAME="Trio Fantasticus"
+ARG VITE_APP_NAME="Koridor"
 ARG VITE_REVERB_APP_KEY=""
 ENV VITE_APP_NAME=${VITE_APP_NAME} \
     VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \

@@ -22,7 +22,7 @@ Source: `spec.md`. This plan fills in the gaps in `spec.md` with the assumptions
 | A12 | Local development uses our own `docker-compose.yml`, **not Sail** | Sail only covers development. One compose file plus a prod override keeps dev and prod alike. |
 
 ### Naming and look *(decided)*
-The display name is **Trio Fantasticus**. The game reproduces the Quoridor **rules and mechanics** with an original visual design (no Quoridor/Gigamic name, logo, board art or styling). The gameplay README describes the mechanics in our own words. `koridor` stays as the internal repo name only.
+The display name is **Koridor**. The game reproduces the Quoridor **rules and mechanics** with an original visual design (no Quoridor/Gigamic name, logo, board art or styling). The gameplay README describes the mechanics in our own words. `koridor` stays as the internal repo name only.
 
 ---
 

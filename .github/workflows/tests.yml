@@ -1,38 +1,79 @@
 name: tests
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+    push:
+        branches:
+            - main
+    pull_request:
 
 permissions:
-  contents: read
+    contents: read
 
+concurrency:
+    group: tests-${{ github.ref }}
+    cancel-in-progress: true
+
+# Everything except the Playwright E2E suite, which needs the full Docker stack
+# (run it locally: see README → "End-to-end tests").
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+    ci:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
-        with:
-          php-version: '8.3'
-          tools: composer:v2
-          coverage: none
+            - name: Setup PHP
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+              with:
+                  php-version: '8.4' # same as docker/php/Dockerfile
+                  extensions: bcmath, intl, pdo_sqlite, zip, pcntl
+                  tools: composer:v2
+                  coverage: none
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
+            - name: Setup Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: '24' # same as docker/php/Dockerfile
+                  cache: npm
 
-      - name: Setup Application
-        run: composer setup
+            - name: Install PHP dependencies
+              run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Run CI Checks
-        run: composer ci:check
+            - name: Prepare environment
+              # Tests run on in-memory SQLite (phpunit.xml), so no database service is needed.
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate
+
+            - name: Install Node dependencies
+              run: npm ci
+
+            - name: Generate route helpers
+              # resources/js/{routes,actions,wayfinder} are generated (gitignored) and imported by the TS code.
+              run: php artisan wayfinder:generate --with-form
+
+            - name: Frontend lint and format
+              run: npm run check
+
+            - name: TypeScript
+              run: npm run types:check
+
+            - name: Frontend tests (Vitest)
+              run: npm run test
+
+            - name: PHP code style (Pint)
+              run: vendor/bin/pint --test
+
+            - name: Static analysis (PHPStan)
+              run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+            - name: Production asset build
+              # Also required by the PHP tests: pages that render the Blade layout need public/build/manifest.json.
+              run: npm run build
+
+            - name: PHP tests (Pest)
+              run: php artisan test

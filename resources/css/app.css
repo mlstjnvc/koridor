@@ -62,7 +62,7 @@
 }
 
 :root {
-    /* Trio Fantasticus — seats and board */
+    /* Koridor — seats and board */
     --side-south: oklch(0.62 0.19 35);
     --side-west: oklch(0.6 0.12 185);
     --side-north: oklch(0.72 0.15 75);

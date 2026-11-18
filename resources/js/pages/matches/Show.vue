@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Check, Footprints, RotateCw, Square, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import Board from '@/components/game/Board.vue';
+import EndMatchDialog from '@/components/game/EndMatchDialog.vue';
 import ExtensionVote from '@/components/game/ExtensionVote.vue';
 import type { BoardMode } from '@/components/game/Board.vue';
 import PlayerPanel from '@/components/game/PlayerPanel.vue';
@@ -16,7 +17,6 @@ import { nudgeWall, rotateWall } from '@/lib/game/geometry';
 import { SIDES } from '@/lib/game/sides';
 import { newer } from '@/lib/game/sync';
 import { show as showGame } from '@/routes/games';
-import { abandon as abandonMatch } from '@/routes/matches';
 import type {
     GameSummary,
     MatchData,
@@ -134,11 +134,6 @@ const timerOwner = computed(() =>
         ? 'Your'
         : `${SIDES[current.value].label}’s`,
 );
-
-/** Returning false from onBefore cancels the Inertia visit. */
-function confirmEnd(): boolean {
-    return window.confirm('End this match for everyone? It cannot be resumed.');
-}
 
 function setMode(next: BoardMode) {
     mode.value = next;
@@ -410,22 +405,12 @@ function rotate() {
             Waiting for {{ SIDES[current].label }}…
         </p>
 
-        <Form
+        <EndMatchDialog
             v-if="isCreator && !finished"
-            v-slot="{ processing }"
-            v-bind="abandonMatch.form(match.id)"
-            :on-before="confirmEnd"
+            :match-id="match.id"
+            variant="ghost"
+            size="sm"
             class="mt-4 self-center"
-        >
-            <Button
-                type="submit"
-                variant="ghost"
-                size="sm"
-                class="text-[var(--danger-text)]"
-                :disabled="processing"
-            >
-                End this match
-            </Button>
-        </Form>
+        />
     </div>
 </template>

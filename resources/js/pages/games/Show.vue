@@ -2,17 +2,14 @@
 import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { useEcho } from '@laravel/echo-vue';
 import { computed, watch } from 'vue';
+import EndMatchDialog from '@/components/game/EndMatchDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { SIDES } from '@/lib/game/sides';
 import { lobby } from '@/routes';
 import { show as showGame } from '@/routes/games';
 import { store as startMatch } from '@/routes/games/matches';
-import {
-    abandon as abandonMatch,
-    join as joinMatch,
-    show as showMatch,
-} from '@/routes/matches';
+import { join as joinMatch, show as showMatch } from '@/routes/matches';
 import type { OpenMatchSummary, Side } from '@/types/game';
 
 const props = defineProps<{
@@ -65,11 +62,6 @@ watch(
         }
     },
 );
-
-/** Returning false from onBefore cancels the Inertia visit. */
-function confirmEnd(): boolean {
-    return window.confirm('End this match for everyone? It cannot be resumed.');
-}
 </script>
 
 <template>
@@ -157,22 +149,11 @@ function confirmEnd(): boolean {
         </section>
 
         <!-- creator can end an open match (waiting or running) -->
-        <Form
+        <EndMatchDialog
             v-if="openMatch?.is_creator"
-            v-slot="{ errors, processing }"
-            v-bind="abandonMatch.form(openMatch.id)"
-            :on-before="confirmEnd"
-        >
-            <Button
-                type="submit"
-                variant="outline"
-                class="text-[var(--danger-text)]"
-                :disabled="processing"
-            >
-                End this match
-            </Button>
-            <InputError :message="errors.match" />
-        </Form>
+            :match-id="openMatch.id"
+            class="self-start"
+        />
 
         <!-- free: start a match -->
         <template v-if="!openMatch">

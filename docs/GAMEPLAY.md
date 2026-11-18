@@ -1,6 +1,6 @@
-# Trio Fantasticus — How to Play
+# Koridor — How to Play
 
-Trio Fantasticus is a race across a 9×9 board. Each player tries to get their pawn to the far side, and each player can build walls to slow the others down. The mechanics follow the classic abstract wall-and-pawn race (known commercially as _Quoridor_). The 3-player variant and the turn timer are specific to this game.
+Koridor is a race across a 9×9 board. Each player tries to get their pawn to the far side, and each player can build walls to slow the others down. The mechanics follow the classic abstract wall-and-pawn race (known commercially as _Quoridor_). The 3-player variant and the turn timer are specific to this game.
 
 > **Status: draft, waiting for review.** Sections marked **[decision]** cover cases that the published rules leave open or that differ between sources. Each one states the ruling we're implementing.
 

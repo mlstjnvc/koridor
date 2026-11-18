@@ -22,7 +22,6 @@ export function prepare(): Account[] {
 export async function login(browser: Browser, account: Account): Promise<Page> {
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept()); // "End this match?" confirmations
     await page.goto('/login');
     await page.getByLabel('Email address').fill(account.email);
     await page.getByLabel('Password', { exact: true }).fill(account.password);
@@ -91,8 +90,12 @@ export async function pawns(page: Page): Promise<Record<string, string>> {
     );
 }
 
-/** Ends whatever match the given creator page is on (keeps the room free for the next test). */
+/** Ends whatever match the given creator page is on, via the confirmation modal. */
 export async function endMatch(page: Page) {
     await page.getByRole('button', { name: 'End this match' }).click();
+    const modal = page.getByRole('dialog', { name: 'End this match?' });
+    await expect(modal).toBeVisible();
+    await modal.getByRole('button', { name: 'End match' }).click();
     await expect(page).toHaveURL(/\/games\//);
+    await expect(modal).toBeHidden();
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Trio Fantasticus — production deploy for a fresh Ubuntu 24.04 host (e.g. AWS EC2).
+# Koridor — production deploy for a fresh Ubuntu 24.04 host (e.g. AWS EC2).
 #
 # Run from the project checkout on the server, as root:
 #

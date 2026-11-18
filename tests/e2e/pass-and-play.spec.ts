@@ -100,6 +100,18 @@ test('the creator can end a pass & play match', async ({ browser }) => {
         .click();
     await expect(page).toHaveURL(/\/matches\/\d+/);
 
+    // Cancelling the modal keeps the match going.
+    await page.getByRole('button', { name: 'End this match' }).click();
+    const modal = page.getByRole('dialog', { name: 'End this match?' });
+    await expect(modal).toContainText('no winner');
+    await modal.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(modal).toBeHidden();
+    await expect(page).toHaveURL(/\/matches\/\d+/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'South to move',
+    );
+
+    // Confirming it ends the match and frees the game.
     await endMatch(page);
     await expect(
         page.getByRole('button', { name: 'Online, 2 players' }),

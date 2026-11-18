@@ -51,6 +51,20 @@ for (const scheme of ['light', 'dark'] as const) {
             [],
         );
 
+        // The end-match confirmation modal (focus is trapped inside it while open).
+        await page.getByRole('button', { name: 'End this match' }).click();
+        const modal = page.getByRole('dialog', { name: 'End this match?' });
+        await expect(modal).toBeVisible();
+        await expect(
+            modal.getByRole('button', { name: 'Keep playing' }),
+        ).toBeVisible();
+        expect(await seriousViolations(page), 'end-match modal').toEqual([]);
+        await page.screenshot({
+            path: `test-results/end-match-modal-${scheme}.png`,
+        });
+        await page.keyboard.press('Escape'); // closes like "Keep playing"
+        await expect(modal).toBeHidden();
+
         await endMatch(page);
     });
 }
