@@ -1,0 +1,94 @@
+# Production stack (one EC2 host). Normally driven by deploy/deploy.sh:
+#   docker compose -f docker-compose.prod.yml build
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Settings come from ./.env (created by deploy.sh). It is mounted read-only into the app
+# containers and cached at start-up. Compose does not notice .env edits, so after changing it
+# re-run deploy.sh (or: up -d --force-recreate app reverb queue scheduler).
+name: koridor-prod
+
+x-app: &app
+    image: koridor-app:prod
+    pull_policy: never # built locally by the `app` service below
+    restart: unless-stopped
+    volumes:
+        - ./.env:/var/www/html/.env:ro
+        - storage:/var/www/html/storage
+    depends_on:
+        mysql:
+            condition: service_healthy
+
+services:
+    app: # php-fpm
+        <<: *app
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+            target: prod
+            args:
+                VITE_APP_NAME: ${APP_NAME}
+                VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+
+    reverb:
+        <<: *app
+        command: php artisan reverb:start --host=0.0.0.0 --port=8080
+
+    queue: # turn timeouts and vote windows (must run on time: 1 s polling)
+        <<: *app
+        command: php artisan queue:work --sleep=1 --tries=3 --max-time=3600
+        stop_grace_period: 30s
+
+    scheduler: # ends idle matches every minute
+        <<: *app
+        command: php artisan schedule:work
+
+    web: # Caddy: HTTPS, static files, PHP via FastCGI, websocket proxy
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+            target: web
+            args:
+                VITE_APP_NAME: ${APP_NAME}
+                VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        image: koridor-web:prod
+        pull_policy: never
+        restart: unless-stopped
+        environment:
+            SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+        ports:
+            - '80:80'
+            - '443:443'
+            - '443:443/udp' # HTTP/3
+        volumes:
+            - caddy-data:/data # TLS certificates — keep this volume
+            - caddy-config:/config
+        depends_on:
+            - app
+            - reverb
+
+    mysql:
+        image: mysql:8.4
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE}
+            MYSQL_USER: ${DB_USERNAME}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+        # No published port: only the app containers reach the database.
+
+volumes:
+    storage:
+    mysql-data:
+    caddy-data:
+    caddy-config:

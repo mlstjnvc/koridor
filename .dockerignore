@@ -1,0 +1,19 @@
+.git
+.idea
+node_modules
+vendor
+public/build
+public/hot
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/seeded-credentials.txt
+.env
+.env.*
+!.env.example
+tasks
+# Generated per environment (dev package lists would break --no-dev builds)
+bootstrap/cache/*.php
+# Local SQLite files (dev scaffolding) must never reach an image
+database/*.sqlite
