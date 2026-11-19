@@ -1,4 +1,4 @@
-# Trio Fantasticus
+# Koridor
 
 A real-time, mobile-friendly wall-and-pawn race for 2, 3 or 4 players: get your pawn to the far side of a 9×9 board while placing walls to slow everyone else down. Play **online** (each player on their own device, everyone sees every move instantly) or **pass & play** on one device.
 
